@@ -6,7 +6,8 @@ import torch
 import utility
 import loss
 
-torch.backends.cudnn.enabled = False
+torch.backends.cudnn.enabled = True
+torch.backends.cudnn.benchmark = True
 import argparse
 from mydata import SR, FlouresceneVCD, Flouresceneproj, Flouresceneiso, Flourescenedenoise
 from torch.utils.data import dataloader
@@ -15,6 +16,7 @@ import model
 import os
 from decimal import Decimal
 import torch.nn.utils as utils
+import wandb
 import imageio
 from utility import savecolorim
 import numpy as np
@@ -37,17 +39,18 @@ def options():
     parser.add_argument('--test_every', type=int, default=test_every)
     parser.add_argument('--print_every', type=int, default=100, help='')
     parser.add_argument('--data_test', type=str, default=testset, help='demo image directory')
-    parser.add_argument('--epochs', type=int, default=200, help='number of epochs to train')
+    parser.add_argument('--epochs', type=int, default=30, help='number of epochs to train')
     parser.add_argument('--batch_size', type=int, default=batch, help='input batch size for training')
     parser.add_argument('--patch_size', type=int, default=patch, help='input batch size for training')
     parser.add_argument('--rgb_range', type=int, default=1, help='maximum value of RGBn_colors')
     parser.add_argument('--n_colors', type=int, default=1, help='')
     parser.add_argument('--datamin', type=int, default=0)
     parser.add_argument('--datamax', type=int, default=100)
+
     # Loss specifications
     parser.add_argument('--loss', type=str, default='1*L1', help='loss function configuration')
     parser.add_argument('--lr', type=float, default=1e-4, help='learning rate')
-    parser.add_argument('--decay', type=str, default='100', help='learning rate decay type')
+    parser.add_argument('--decay', type=str, default='15', help='learning rate decay type')
     
     parser.add_argument('--cpu', action='store_true', default=False, help='')
     parser.add_argument('--load', type=str, default='', help='file name to load')
@@ -186,7 +189,8 @@ def get_data_loader(t, testonly=False):
 
 
 def train():
-    _model = model.Model(args, checkpoint, unimodel, epochall=-1, dataper=1.0, rp=rp)
+    print("train @ mainUni.py")
+    _model = model.Model(args, checkpoint, unimodel, rp=rp)
     _loss = loss.Loss(args, checkpoint)
     loader_train, loader_test = get_data_loader(t=task)
     
@@ -273,7 +277,7 @@ class Trainer():
         self.loss.start_log()
         timer_data, timer_model = utility.timer(), utility.timer()
         if tsk == 1:
-            self.model.scale = 2
+            self.model.scale = self.args.scale[0]
         
         self.model.train()
         for batch, (lr, hr, _,) in enumerate(self.loader_train):
@@ -307,6 +311,7 @@ class Trainer():
             self.optimizer.step()
             self.fileloss.write(str(loss.cpu().detach().numpy()) + ',')
             self.fileloss.flush()
+            wandb.log({'train/loss': float(loss.cpu().detach()), 'train/lr': lr, 'epoch': epoch})
             
             timer_model.hold()
             if batch % self.args.print_every == 0:
@@ -341,6 +346,7 @@ class Trainer():
                 self.filess.write(str(ssim) + ',')
                 self.filepsnr.flush()
                 self.filess.flush()
+                wandb.log({'val/psnr': psnr, 'val/ssim': ssim, 'epoch': epoch})
                 print('Evaluation End -- Batch%d/Epoch%d' % (batch, epoch))
                 self.model.train()
                 self.loss.step()
@@ -356,8 +362,8 @@ class Trainer():
         if self.args.test_only:
             self.testsave = self.dir + '/results/model%d/' % self.args.resume
         os.makedirs(self.testsave, exist_ok=True)
-        self.model.scale = 2
-        
+        self.model.scale = self.args.scale[0]
+
         torch.set_grad_enabled(False)
         
         self.ckp.add_log(torch.zeros(1, len(self.loader_test), len(self.scale)))
@@ -372,7 +378,7 @@ class Trainer():
         nmlst = []
         for idx_data, (lr, hr, filename) in enumerate(self.loader_test[0]):
             nmlst.append(filename)
-            if not self.args.test_only and num >= 5:
+            if not self.args.test_only and num >= 1:
                 break
             num += 1
             lr, hr = self.prepare(lr, hr)  # torch.tensor(random).float().
@@ -979,37 +985,39 @@ if __name__ == '__main__':
     task = 1
     test_only = False  # True  #
     pre_train = './experiment/Uni-SwinIR/model_best.pt'
-    
-    test_every = 1000
-    srdatapath = '/home/user2/dataset/microscope/CSB/DataSet/BioSR_WF_to_SIM/DL-SR-main/dataset/'
+
+    test_every = 99999
+    srdatapath = 'c:/Users/LKC Lab/Desktop/korompis/dataset/unifmir/u_dataset_final_50x/'
     denoisedatapath = '/home/user2/dataset/microscope/CSB/DataSet/'
     isodatapath = '/home/user2/dataset/microscope/CSB/DataSet/Isotropic/'
     prodatapath = '/home/user2/dataset/microscope/CSB/DataSet/'
     voldatapath = '/home/user2/dataset/microscope/VCD/vcdnet/'
-    
+
     if task == 1:  # SR
-        testset = 'ER'  # 'CCPs'  # 'Microtubules'  # 'F-actin'  #
-        batch = 1
-        patch = 128
-    elif task == 2:  # denoise
-        condition = 1
-        patch = 64
-        batch = 32
-        testset = 'Denoising_Planaria'  # testset = 'Denoising_Tribolium'
-    elif task == 3:  # isotropic
-        testset = 'Isotropic_Liver'
-        batch = 32
-        patch = 128
-    elif task == 4:  # projection
-        condition = 2
-        batch = 4
-        patch = 64
-        testset = 'Projection_Flywing'
-    elif task == 5:  # 2D to 3D
-        batch = 4
-        patch = 64
-        testset = 'VCD'
-        subtestset = 'to_predict'
+        testset = 'kidney_spleen'
+        batch = 16
+        patch = 256
+    else: 
+        print("fail")
+    # elif task == 2:  # denoise
+    #     condition = 1
+    #     patch = 64
+    #     batch = 32
+    #     testset = 'Denoising_Planaria'  # testset = 'Denoising_Tribolium'
+    # elif task == 3:  # isotropic
+    #     testset = 'Isotropic_Liver'
+    #     batch = 32
+    #     patch = 128
+    # elif task == 4:  # projection
+    #     condition = 2
+    #     batch = 4
+    #     patch = 64
+    #     testset = 'Projection_Flywing'
+    # elif task == 5:  # 2D to 3D
+    #     batch = 4
+    #     patch = 64
+    #     testset = 'VCD'
+    #     subtestset = 'to_predict'
     
     savename = 'Uni-SwinIR%s/' % testset
     
@@ -1018,8 +1026,14 @@ if __name__ == '__main__':
     checkpoint = utility.checkpoint(args)
     assert checkpoint.ok
     
-    unimodel = model.UniModel(args, tsk=task)
+    unimodel = model.UniModel(args, tsk=task, srscale=args.scale[0])
+    wandb.init(
+        project='unifmir-finetune',
+        name='Uni-SwinIR-%s' % testset,
+        config=vars(args),
+    )
     if not test_only:
         train()
     else:
         test()
+    wandb.finish()

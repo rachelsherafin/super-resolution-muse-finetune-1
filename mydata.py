@@ -161,6 +161,10 @@ class SR(data.Dataset):
         X, Y, X_val, Y_val = loadData(self.dir_data)
 
         N, height, width, c = X.shape
+        Ny, Hy, Wy, cy = Y.shape
+        # Detect scale factor between LR (X) and HR (Y)
+        scale = Hy // height  # 2 for 2x SR, 1 for same-size translation
+        hr_patch = patch_size * scale
         X1 = []
         Y1 = []
         for n in range(len(X)):
@@ -168,17 +172,17 @@ class SR(data.Dataset):
                 for j in range(0, height, patch_size):
                     if j + patch_size >= height and i + patch_size >= width:
                         X1.append(X[n][height-patch_size:, width - patch_size:, :])
-                        Y1.append(Y[n][height * 2 - patch_size * 2:, width * 2 - patch_size * 2:, :])
+                        Y1.append(Y[n][Hy - hr_patch:, Wy - hr_patch:, :])
                     elif j + patch_size >= height:
                         X1.append(X[n][height - patch_size:, i:i + patch_size, :])
-                        Y1.append(Y[n][height * 2 - patch_size * 2:, i * 2:i * 2 + patch_size * 2, :])
+                        Y1.append(Y[n][Hy - hr_patch:, i * scale:i * scale + hr_patch, :])
                     elif i + patch_size >= width:
                         X1.append(X[n][j:j + patch_size, width - patch_size:, :])
-                        Y1.append(Y[n][j * 2:j * 2 + patch_size * 2:, width * 2 - patch_size * 2:, :])
+                        Y1.append(Y[n][j * scale:j * scale + hr_patch, Wy - hr_patch:, :])
                     else:
                         X1.append(X[n][j:j + patch_size, i:i + patch_size, :])
-                        Y1.append(Y[n][j * 2:j * 2 + patch_size * 2, i * 2:i * 2 + patch_size * 2, :])
-            
+                        Y1.append(Y[n][j * scale:j * scale + hr_patch, i * scale:i * scale + hr_patch, :])
+
         return X1, Y1, X_val, Y_val
     
     def _scan(self):

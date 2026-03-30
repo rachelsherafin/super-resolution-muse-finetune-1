@@ -1,0 +1,53 @@
+{
+    "os": "Windows-10-10.0.26100-SP0",
+    "python": "3.9.0",
+    "heartbeatAt": "2026-03-24T10:16:56.428154",
+    "startedAt": "2026-03-24T10:16:55.352258",
+    "docker": null,
+    "cuda": null,
+    "args": [],
+    "state": "running",
+    "program": "C:\\Users\\LKC Lab\\Desktop\\korompis\\UNiFMIR\\run_experiment_b.py",
+    "codePathLocal": "run_experiment_b.py",
+    "codePath": "run_experiment_b.py",
+    "git": {
+        "remote": "https://github.com/cxm12/UNiFMIR.git",
+        "commit": "f9904befc636447f9b2a036e38a03654fc844259"
+    },
+    "email": "rachelkorompis@gmail.com",
+    "root": "C:/Users/LKC Lab/Desktop/korompis/UNiFMIR",
+    "host": "DESKTOP-HHO3VJ1",
+    "username": "lkc lab",
+    "executable": "C:\\Users\\LKC Lab\\Desktop\\korompis\\venv\\Scripts\\python.exe",
+    "cpu_count": 16,
+    "cpu_count_logical": 24,
+    "cpu_freq": {
+        "current": 2400.0,
+        "min": 0.0,
+        "max": 2400.0
+    },
+    "cpu_freq_per_core": [
+        {
+            "current": 2400.0,
+            "min": 0.0,
+            "max": 2400.0
+        }
+    ],
+    "disk": {
+        "/": {
+            "total": 1862.1296310424805,
+            "used": 1546.788761138916
+        }
+    },
+    "gpu": "NVIDIA RTX A6000",
+    "gpu_count": 1,
+    "gpu_devices": [
+        {
+            "name": "NVIDIA RTX A6000",
+            "memory_total": 51527024640
+        }
+    ],
+    "memory": {
+        "total": 127.69602584838867
+    }
+}

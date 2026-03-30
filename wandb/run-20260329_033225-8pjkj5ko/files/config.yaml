@@ -1,0 +1,175 @@
+wandb_version: 1
+
+model:
+  desc: null
+  value: Uni-SwinIR
+test_only:
+  desc: null
+  value: false
+task:
+  desc: null
+  value: 1
+resume:
+  desc: null
+  value: -1
+pre_train:
+  desc: null
+  value: ./experiment/Uni-SwinIR/model_best.pt
+save:
+  desc: null
+  value: Uni-SwinIRkidney_spleen_expB/
+test_every:
+  desc: null
+  value: 1000
+print_every:
+  desc: null
+  value: 100
+data_test:
+  desc: null
+  value: kidney_spleen
+epochs:
+  desc: null
+  value: 30
+batch_size:
+  desc: null
+  value: 32
+patch_size:
+  desc: null
+  value: 256
+rgb_range:
+  desc: null
+  value: 1
+n_colors:
+  desc: null
+  value: 1
+datamin:
+  desc: null
+  value: 0
+datamax:
+  desc: null
+  value: 100
+loss:
+  desc: null
+  value: 1*L1
+lr:
+  desc: null
+  value: 0.0001
+decay:
+  desc: null
+  value: '25'
+cpu:
+  desc: null
+  value: false
+load:
+  desc: null
+  value: ''
+n_GPUs:
+  desc: null
+  value: 1
+n_resblocks:
+  desc: null
+  value: 64
+n_feats:
+  desc: null
+  value: 256
+save_models:
+  desc: null
+  value: true
+scale:
+  desc: null
+  value:
+  - 1
+chop:
+  desc: null
+  value: true
+self_ensemble:
+  desc: null
+  value: false
+act:
+  desc: null
+  value: relu
+res_scale:
+  desc: null
+  value: 0.1
+dilation:
+  desc: null
+  value: false
+precision:
+  desc: null
+  value: single
+seed:
+  desc: null
+  value: 1
+gamma:
+  desc: null
+  value: 0.5
+optimizer:
+  desc: null
+  value: ADAM
+momentum:
+  desc: null
+  value: 0.9
+betas:
+  desc: null
+  value:
+  - 0.9
+  - 0.999
+epsilon:
+  desc: null
+  value: 1.0e-08
+weight_decay:
+  desc: null
+  value: 0
+gclip:
+  desc: null
+  value: 0
+inch:
+  desc: null
+  value: 50
+experiment:
+  desc: null
+  value: B
+frozen:
+  desc: null
+  value: backbone
+trainable_params:
+  desc: null
+  value: ~27K
+_wandb:
+  desc: null
+  value:
+    python_version: 3.9.0
+    cli_version: 0.15.12
+    framework: torch
+    is_jupyter_run: false
+    is_kaggle_kernel: false
+    start_time: 1774726345.412135
+    t:
+      1:
+      - 1
+      - 2
+      - 3
+      - 41
+      - 49
+      - 55
+      - 63
+      - 105
+      2:
+      - 1
+      - 2
+      - 3
+      - 41
+      - 49
+      - 55
+      - 63
+      - 105
+      3:
+      - 13
+      - 16
+      - 23
+      4: 3.9.0
+      5: 0.15.12
+      8:
+      - 3
+      - 5
+      13: windows-amd64
